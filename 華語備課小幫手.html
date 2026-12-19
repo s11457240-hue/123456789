@@ -1,0 +1,2313 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="vitals">
+  <title>華語備課小幫手 — 教學提示詞與教材設計工作空間</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Vitals palette) */
+      --background: #ffffff;
+      --surface-container-low: #f1f7f8;
+      --surface-container: #e3f1f3;
+      --surface-container-high: #d5e9ec;
+
+      /* Text */
+      --on-surface: #1b2b33;
+      --on-surface-variant: #46585f;
+
+      /* Rules */
+      --outline: #7b9198;
+      --outline-variant: #d5e3e5;
+
+      /* Accents */
+      --primary: #0f7c8a;
+      --primary-hover: #0b6470;
+      --on-primary: #ffffff;
+      --primary-container: #e3f1f3;
+      --on-primary-container: #0a5560;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f7c8a;
+      --data-2: #2e7d4f;
+      --data-3: #b86e00;
+      --data-4: #5c5fb0;
+      --data-context: #b8c7ca;
+
+      /* Semantic */
+      --positive: var(--tertiary);
+      --positive-container: color-mix(in srgb, var(--tertiary) 14%, var(--background));
+      --warning: #8f5700;
+      --warning-container: color-mix(in srgb, var(--data-3) 14%, var(--background));
+      --error-container: color-mix(in srgb, var(--error) 10%, var(--background));
+      --focus: var(--primary);
+
+      /* Fonts (Noto Sans TC first for CJK) */
+      --font-headline: 'Noto Sans TC', 'Figtree', sans-serif;
+      --font-body: 'Noto Sans TC', 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'Noto Sans TC', 'Figtree', sans-serif;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.625rem, 1.35rem + 1vw, 2.125rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.45vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 1px 2px rgb(27 43 51 / 0.05), 0 6px 16px rgb(27 43 51 / 0.05);
+      --focus-ring: 0 0 0 3px color-mix(in srgb, var(--focus) 26%, transparent);
+
+      /* Spacing scale (4pt base) */
+      --space-2xs: 0.125rem;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Layout dimensions */
+      --sidebar-width: 268px;
+      --topbar-height: 60px;
+      --content-max: 1120px;
+      --border-thick: 3px;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border-top: var(--top-bar);
+      min-height: 100vh;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: var(--border-thick) solid var(--focus);
+      outline-offset: var(--space-2xs);
+    }
+
+    /* Workspace shell */
+    .workspace {
+      display: grid;
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+      min-height: calc(100vh - var(--space-sm));
+    }
+    .workspace * { min-width: 0; }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--background);
+      border-right: var(--card-border);
+      padding: var(--space-lg) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm) var(--space-md);
+      border-bottom: var(--card-border);
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      border-radius: var(--rounded);
+      background: var(--primary);
+      color: var(--on-primary);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--subhead-size);
+    }
+
+    .brand-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--subhead-size);
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+
+    .brand-sub {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-2xs);
+    }
+
+    .nav-scroll {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .nav-group-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-sm) var(--space-xs);
+      letter-spacing: 0;
+    }
+
+    .nav-btn {
+      width: 100%;
+      min-height: 44px;
+      border: 0;
+      border-radius: var(--rounded);
+      background: transparent;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      text-align: left;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: var(--body-size);
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+      position: relative;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-container-low);
+    }
+
+    .nav-btn.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+    }
+
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: var(--space-sm);
+      bottom: var(--space-sm);
+      width: var(--status-bar-width);
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+    }
+
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      color: var(--primary);
+    }
+
+    .nav-btn-text {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background: var(--tertiary);
+      flex: 0 0 8px;
+    }
+
+    .side-status {
+      margin-top: auto;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .side-status strong {
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: var(--body-size);
+    }
+
+    /* Main Column */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      min-height: var(--topbar-height);
+      background: var(--background);
+      border-bottom: var(--card-border);
+      padding: var(--space-sm) var(--space-xl);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .crumb {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .crumb-sep {
+      color: var(--outline);
+    }
+
+    .crumb-current {
+      color: var(--on-surface);
+      font-weight: 700;
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    /* Reassurance Chip (Vitals Treatment #4) */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--positive-container);
+      color: var(--secondary);
+      white-space: nowrap;
+    }
+
+    .chip[data-status="info"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .chip[data-status="warn"] {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+
+    .chip[data-status="alert"] {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    .chip svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .content {
+      width: 100%;
+      max-width: var(--content-max);
+      margin: 0 auto;
+      padding: var(--space-xl) var(--space-xl) var(--space-2xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      animation: fadeSlide var(--dur-short) var(--ease-out);
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(var(--space-xs)); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography */
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .lede {
+      font-size: var(--subhead-size);
+      line-height: 1.6;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: var(--space-sm) 0 0;
+    }
+
+    /* Status Card (Vitals Treatment #1) */
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--card-lift);
+    }
+
+    .status-card[data-status="ok"] { border-left-color: var(--tertiary); }
+    .status-card[data-status="warn"] { border-left-color: var(--data-3); }
+    .status-card[data-status="alert"] { border-left-color: var(--error); }
+
+    /* Hero Banner on Overview */
+    .overview-header {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-tile {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .kpi-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.1;
+    }
+
+    .kpi-note {
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Filter Bar */
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .filter-pill {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out), border-color var(--dur-micro) var(--ease-in-out);
+    }
+
+    .filter-pill:hover {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Adaptive Card Grid */
+    .card-grid-wrap {
+      container-type: inline-size;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .tool-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--card-lift);
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .tool-card:hover {
+      transform: translateY(calc(-1 * var(--space-2xs)));
+      border-color: var(--primary);
+    }
+
+    .tool-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .tool-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--rounded);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: grid;
+      place-items: center;
+      flex: 0 0 42px;
+    }
+
+    .tool-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .tool-card-badges {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .tool-card h3 {
+      margin: var(--space-xs) 0 0;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      line-height: 1.3;
+    }
+
+    .tool-card p {
+      margin: 0;
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .tool-card-foot {
+      margin-top: var(--space-xs);
+      padding-top: var(--space-sm);
+      border-top: var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Tool Workspace View */
+    .tool-head-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .tool-head-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .tool-head-title-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .tool-head-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--rounded);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: grid;
+      place-items: center;
+      flex: 0 0 48px;
+    }
+
+    .tool-head-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      padding-top: var(--space-sm);
+      border-top: var(--card-border);
+    }
+
+    .preset-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+
+    .preset-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-in-out), border-color var(--dur-micro) var(--ease-in-out);
+    }
+
+    .preset-btn:hover {
+      background: var(--surface-container);
+      border-color: var(--primary);
+    }
+
+    .preset-btn svg {
+      width: 14px;
+      height: 14px;
+      color: var(--primary);
+    }
+
+    /* Two-column Form + Result Container */
+    .tool-body-wrap {
+      container-type: inline-size;
+    }
+
+    .tool-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    @container (max-width: 820px) {
+      .tool-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--card-border);
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      transition: border-color var(--dur-micro) var(--ease-in-out), box-shadow var(--dur-micro) var(--ease-in-out);
+    }
+
+    .field select {
+      padding-right: var(--space-xl);
+    }
+
+    .field textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+    }
+
+    .field-hint {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Buttons */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm);
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid transparent;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--body-size);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-in-out), border-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--background);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-container-low);
+    }
+
+    .btn-ghost {
+      background: var(--surface-container-low);
+      border-color: var(--outline-variant);
+      color: var(--on-surface-variant);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Callouts / Notices */
+    .callout {
+      background: var(--primary-container);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      color: var(--on-primary-container);
+      font-size: var(--label-size);
+      line-height: 1.6;
+      display: flex;
+      gap: var(--space-sm);
+      align-items: flex-start;
+    }
+
+    .callout[data-status="warn"] {
+      background: var(--warning-container);
+      border-left-color: var(--data-3);
+      color: var(--warning);
+    }
+
+    .callout[data-status="alert"] {
+      background: var(--error-container);
+      border-left-color: var(--error);
+      color: var(--error);
+    }
+
+    .callout[data-status="ok"] {
+      background: var(--positive-container);
+      border-left-color: var(--tertiary);
+      color: var(--secondary);
+    }
+
+    .callout svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      margin-top: var(--space-2xs);
+    }
+
+    /* Output Area */
+    .output-box {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-size: var(--body-size);
+      line-height: 1.7;
+      color: var(--on-surface);
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    .empty-output {
+      background: var(--surface-container-low);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-xl) var(--space-lg);
+      text-align: center;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .empty-output svg {
+      width: 28px;
+      height: 28px;
+      color: var(--primary);
+    }
+
+    /* Compare Visual Summary */
+    .compare-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .compare-metric {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .compare-metric[data-status="ok"] { border-left-color: var(--tertiary); }
+    .compare-metric[data-status="warn"] { border-left-color: var(--data-3); }
+
+    .compare-metric-num {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .compare-metric-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+
+    .token-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .word-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 600;
+    }
+
+    .word-tag.matched {
+      background: var(--positive-container);
+      color: var(--secondary);
+    }
+
+    .word-tag.unmatched {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+
+    /* Info Gap Preview Cards */
+    .gap-preview {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .gap-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-size: var(--label-size);
+      line-height: 1.6;
+    }
+
+    .gap-card.card-b {
+      border-left-color: var(--tertiary);
+    }
+
+    .gap-card h4 {
+      margin: 0 0 var(--space-xs);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+    }
+
+    /* History List on Overview */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .history-item {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--tertiary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .history-info {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+      min-width: 0;
+      flex: 1;
+    }
+
+    .history-title {
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .history-snippet {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Footer */
+    .footer-note {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      padding-top: var(--space-md);
+      border-top: var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 220px minmax(0, 1fr);
+      }
+      .overview-header {
+        grid-template-columns: 1fr;
+      }
+      .content {
+        padding: var(--space-lg);
+      }
+      .topbar {
+        padding: var(--space-sm) var(--space-lg);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        border-right: 0;
+        border-bottom: var(--card-border);
+        padding: var(--space-sm) var(--space-md);
+        gap: var(--space-sm);
+      }
+      .brand {
+        padding: var(--space-xs) 0 var(--space-sm);
+      }
+      .nav-group-label,
+      .side-status {
+        display: none;
+      }
+      .nav-scroll {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: var(--space-xs);
+      }
+      .nav-btn {
+        width: auto;
+        flex: 0 0 auto;
+        padding: var(--space-sm) var(--space-md);
+      }
+      .nav-btn.active::before {
+        top: auto;
+        bottom: 0;
+        left: var(--space-sm);
+        right: var(--space-sm);
+        width: auto;
+        height: 3px;
+      }
+      .topbar {
+        padding: var(--space-sm) var(--space-md);
+      }
+      .content {
+        padding: var(--space-md);
+      }
+      .form-grid,
+      .kpi-strip,
+      .compare-metrics,
+      .gap-preview {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="備課工具導覽">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">文</div>
+        <div>
+          <div class="brand-title">華語備課小幫手</div>
+          <div class="brand-sub">教材設計與課堂活動工作空間</div>
+        </div>
+      </div>
+      <nav class="nav-scroll" id="navList"></nav>
+      <div class="side-status" id="sideStatus">
+        <strong>工作區狀態</strong>
+        <span id="sideDraftCount">尚未建立備課草稿</span>
+        <span>提示詞生成後，請由教師確認程度適切性與語用自然度。</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb" id="breadcrumb">
+          <span>工作空間</span>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <span class="crumb-current">總覽</span>
+        </div>
+        <div class="topbar-meta">
+          <span class="chip" data-status="info" id="saveIndicator">
+            <i data-lucide="check-circle-2" aria-hidden="true"></i>
+            <span>已就緒</span>
+          </span>
+        </div>
+      </header>
+
+      <div class="content" id="content"></div>
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const LEVEL_OPTIONS = [
+      `零起點／基礎入門（CEFR A1 / TBCL 第1級）`,
+      `初級進階（CEFR A2 / TBCL 第2級）`,
+      `中級基礎（CEFR B1 / TBCL 第3級）`,
+      `中高級（CEFR B2 / TBCL 第4級）`,
+      `高級以上（CEFR C1–C2 / TBCL 第5–7級）`
+    ];
+
+    const CATEGORIES = [
+      { id: `all`, label: `全部工具` },
+      { id: `slides`, label: `簡報與視覺` },
+      { id: `vocab-task`, label: `詞彙與任務` },
+      { id: `speech-hanzi`, label: `語音與漢字` }
+    ];
+
+    const TOOLS = [
+      {
+        id: `vocab`,
+        title: `生詞簡報提示詞生成器`,
+        shortTitle: `生詞簡報提示詞`,
+        category: `slides`,
+        categoryLabel: `簡報與視覺`,
+        icon: `book-open`,
+        desc: `輸入目標生詞與學習程度，產出包含簡明釋義、常用搭配、自然例句與理解檢核的教學簡報提示詞。`,
+        outputHint: `生成可直接貼給 AI 協助製作生詞投影片的完整指令`,
+        fields: [
+          { id: `topic`, label: `課程主題／課名`, type: `text`, placeholder: `例：第三課 在夜市吃小吃` },
+          { id: `level`, label: `學習者程度`, type: `select`, options: LEVEL_OPTIONS },
+          { id: `words`, label: `目標生詞清單`, type: `textarea`, full: true, placeholder: `請以頓號、逗號或換行分隔詞語，例：菜單、點菜、招牌、推薦、清淡、結帳`, hint: `建議每份簡報聚焦 6–12 個核心生詞，便於控制例句難度。` },
+          { id: `context`, label: `學生背景與課堂情境`, type: `text`, placeholder: `例：大學華語中心交換生，小班 8 人，50 分鐘實體課` },
+          { id: `notes`, label: `補充教學要求（選填）`, type: `text`, placeholder: `例：需標註臺灣日常用語差異、附每頁版面配置建議` }
+        ],
+        presets: [
+          {
+            label: `A2 在餐廳點菜`,
+            values: {
+              topic: `第五課 在餐廳點菜`,
+              level: `初級進階（CEFR A2 / TBCL 第2級）`,
+              words: `菜單、點菜、服務生、招牌菜、推薦、清淡、結帳、刷卡`,
+              context: `大學語言中心成人學習者，10 人實體小班，50 分鐘生詞課`,
+              notes: `請標註臺灣日常說法，並為每個生詞提供一題快速口頭檢核。`
+            }
+          },
+          {
+            label: `B1 環保與減塑生活`,
+            values: {
+              topic: `第八課 環保與減塑生活`,
+              level: `中級基礎（CEFR B1 / TBCL 第3級）`,
+              words: `環保、減塑、自備、一次性、回收、分類、資源、習慣`,
+              context: `在臺工作之外籍學員，線上 1 對 4 小組課`,
+              notes: `請附上跨文化比較討論題，引導學生分享母國的分類制度。`
+            }
+          }
+        ]
+      },
+      {
+        id: `grammar`,
+        title: `語法點簡報提示詞生成器`,
+        shortTitle: `語法點簡報提示詞`,
+        category: `slides`,
+        categoryLabel: `簡報與視覺`,
+        icon: `layers`,
+        desc: `依語法結構、語用情境、易混淆對比與常見偏誤，產出由易到難的語法教學簡報提示詞。`,
+        outputHint: `產出含功能形式、情境對話、常見錯誤修正與階梯練習的提示詞`,
+        fields: [
+          { id: `pattern`, label: `目標語法點／句型`, type: `text`, placeholder: `例：「把」字句（主語 + 把 + 受事賓語 + 動詞 + 補語）` },
+          { id: `level`, label: `學習者程度`, type: `select`, options: LEVEL_OPTIONS },
+          { id: `contrast`, label: `易混淆或對比語法（選填）`, type: `text`, placeholder: `例：一般 SVO 句型、或「被」字句` },
+          { id: `context`, label: `語用情境與生活脈絡`, type: `text`, placeholder: `例：整理房間、寄包裹、請室友幫忙移動物品` },
+          { id: `errors`, label: `學生常見錯誤與練習需求（選填）`, type: `textarea`, full: true, placeholder: `例：動詞後方漏掉處置結果或補語；否定詞「沒／不」誤放到動詞後面`, hint: `說明學生母語常造成的偏誤，能讓產出的辨誤練習更精準。` }
+        ],
+        presets: [
+          {
+            label: `A2 「把」字句處置式`,
+            values: {
+              pattern: `「把」字句（S + 把 + O + V + 結果／趨向補語）`,
+              level: `初級進階（CEFR A2 / TBCL 第2級）`,
+              contrast: `一般「S + V + O」句型（如「我喝咖啡」vs.「我把咖啡喝完了」）`,
+              context: `整理房間、在教室放東西、外帶飲料與食物`,
+              errors: `學生常忘記動詞後面必須帶「了、完、好、在……」等成分，或把光桿動詞單獨使用。`
+            }
+          },
+          {
+            label: `B1 「連……都／也……」強調句`,
+            values: {
+              pattern: `「連 + N／VP + 都／也 + VP」表示強調`,
+              level: `中級基礎（CEFR B1 / TBCL 第3級）`,
+              contrast: `單純用「甚至」或「都」的直述句`,
+              context: `形容某人非常忙碌、某間店非常受歡迎、或東西非常簡單`,
+              errors: `容易漏掉後面的「都」或「也」，或在否定句中不清楚「都／也」後的否定位置。`
+            }
+          }
+        ]
+      },
+      {
+        id: `visual`,
+        title: `生詞示意圖／影片提示詞`,
+        shortTitle: `示意圖／影片提示詞`,
+        category: `slides`,
+        categoryLabel: `簡報與視覺`,
+        icon: `image`,
+        desc: `為生詞撰寫清晰呈現詞義與情境的圖像或短影片提示詞，避免畫面出現雜訊文字。`,
+        outputHint: `生成適用於圖像或短影片生成工具的畫面描述與文化檢核提醒`,
+        fields: [
+          { id: `words`, label: `目標生詞與欲呈現詞義`, type: `textarea`, full: true, placeholder: `例：排隊（在早餐店門口依序等候）、熱鬧（夜市夜晚燈光與人潮）`, hint: `請簡單說明希望突顯的動作、表情或物品關係。` },
+          { id: `media`, label: `目標媒材類型`, type: `select`, options: [`靜態教學插畫（簡報圖卡用）`, `寫實生活攝影風格`, `5–8 秒教學短影片分鏡`] },
+          { id: `scene`, label: `場景與視覺風格`, type: `text`, placeholder: `例：臺灣日常生活場景、柔和自然光、構圖單純` },
+          { id: `audience`, label: `學習者年齡與文化考量`, type: `text`, placeholder: `例：成人與青少年學習者，避免刻板印象與雜亂招牌文字` }
+        ],
+        presets: [
+          {
+            label: `臺灣早餐店排隊情境`,
+            values: {
+              words: `排隊（幾位顧客在餐車前整齊站成一列等候）、外帶（手裡提著剛買好的熱豆漿與三明治袋子）`,
+              media: `靜態教學插畫（簡報圖卡用）`,
+              scene: `臺灣街角溫馨的早晨街景，清爽乾淨的扁平插畫風格`,
+              audience: `大學交換生，畫面需避免出現難以辨識的假漢字招牌`
+            }
+          },
+          {
+            label: `動詞對比短影片分鏡`,
+            values: {
+              words: `推（雙手向前推動玻璃門）、拉（單手向後拉開木門把手）`,
+              media: `5–8 秒教學短影片分鏡`,
+              scene: `明亮現代的咖啡廳出入口，中景鏡頭突顯手部動作方向`,
+              audience: `零起點成人初學者，門上不放文字貼紙，純以動作對比呈現詞義`
+            }
+          }
+        ]
+      },
+      {
+        id: `compare`,
+        title: `教材詞語比對工具`,
+        shortTitle: `教材詞語比對`,
+        category: `vocab-task`,
+        categoryLabel: `詞彙與任務`,
+        icon: `git-compare`,
+        desc: `於本機瀏覽器比對課文生詞與參考詞表，立即統計符合數量並標註須人工確認的詞語。`,
+        outputHint: `純文字比對教材詞彙與參考詞表，產出分類清單與覆蓋率統計`,
+        fields: [
+          { id: `material`, label: `教材／課文生詞清單`, type: `textarea`, placeholder: `貼上課文出現的生詞，支援換行、逗號、頓號或分號分隔`, hint: `系統會自動去除重複詞彙並保留原始輸入順序。` },
+          { id: `reference`, label: `參考詞表／分級字詞清單`, type: `textarea`, placeholder: `貼上作為基準的參考詞表，支援換行、逗號、頓號或分號分隔`, hint: `本工具進行完全相同字面比對，適合快速篩檢未收錄詞語。` }
+        ],
+        presets: [
+          {
+            label: `捷運通勤課文 vs. 基礎詞表`,
+            values: {
+              material: `捷運、悠遊卡、轉乘、方便、塞車、通勤、月台、進站、刷卡、尖峰時間`,
+              reference: `捷運、公車、火車、方便、塞車、月台、車票、車站、刷卡、進站、出站`
+            }
+          },
+          {
+            label: `診所就醫對話 vs. A2 健康詞表`,
+            values: {
+              material: `掛號、健保卡、發燒、咳嗽、處方籤、領藥、過敏、休養、量體溫`,
+              reference: `發燒、咳嗽、感冒、看醫生、吃藥、休息、醫院、體溫、健康`
+            }
+          }
+        ]
+      },
+      {
+        id: `gap`,
+        title: `Information Gap 工作單生成器`,
+        shortTitle: `Information Gap 工作單`,
+        category: `vocab-task`,
+        categoryLabel: `詞彙與任務`,
+        icon: `users`,
+        desc: `產出雙人資訊落差（學生 A／學生 B 卡）工作單草稿，並附上可供 AI 擴寫完整題目的提示詞。`,
+        outputHint: `同時產出可列印的工作單草稿框架與雙人任務設計延伸提示詞`,
+        fields: [
+          { id: `topic`, label: `活動主題`, type: `text`, placeholder: `例：租屋看房與條件比較` },
+          { id: `level`, label: `學習者程度`, type: `select`, options: LEVEL_OPTIONS },
+          { id: `students`, label: `分組方式與活動時間`, type: `text`, placeholder: `例：兩人一組（A 房客／B 房仲），約 15 分鐘` },
+          { id: `task`, label: `共同任務目標`, type: `textarea`, full: true, placeholder: `例：雙方互相詢問租金、電費、距離捷運站時間與家具配備，共同決定最適合的租屋方案。` },
+          { id: `phrases`, label: `指定目標詞語／句型`, type: `textarea`, full: true, placeholder: `請以頓號或換行分隔，例：房租、押金、離……很近、除了……以外、比較……`, hint: `將要求學生在口語詢問時必須使用這些詞彙或句型。` }
+        ],
+        presets: [
+          {
+            label: `A2 租屋條件詢問`,
+            values: {
+              topic: `在臺北找租屋`,
+              level: `初級進階（CEFR A2 / TBCL 第2級）`,
+              students: `兩人一組（學生 A 持需求卡／學生 B 持三間套房資料表），15 分鐘`,
+              task: `學生 A 須透過提問找出同時符合預算、通勤距離與陽台需求的房間；學生 B 只能口頭回答，不可直接展示表格。`,
+              phrases: `房租、一個月多少錢、離捷運站走路幾分鐘、包水電嗎、除了……以外、比較……`
+            }
+          },
+          {
+            label: `B1 週末旅行行程協調`,
+            values: {
+              topic: `安排兩天一夜花蓮小旅行`,
+              level: `中級基礎（CEFR B1 / TBCL 第3級）`,
+              students: `兩人一組，每人各掌握部分火車時刻表與景點開放時間，20 分鐘`,
+              task: `兩人交換彼此掌握的交通班次、票價與景點公休資訊，共同排出一份沒有時間衝突的週末行程表。`,
+              phrases: `來不及、趕得上、公休、順便、萬一……就……、要不然`
+            }
+          }
+        ]
+      },
+      {
+        id: `tone`,
+        title: `聲調與口說練習設計器`,
+        shortTitle: `聲調與口說練習`,
+        category: `speech-hanzi`,
+        categoryLabel: `語音與漢字`,
+        icon: `audio-lines`,
+        desc: `針對學生易混淆的聲調或聲韻母，設計包含最小對比辨音、跟讀短句與情境口說的練習組。`,
+        outputHint: `產出教師示範詞、聽辨題、跟讀句子與具體回饋檢核表提示詞`,
+        fields: [
+          { id: `targets`, label: `易混淆聲調或音節組合`, type: `text`, placeholder: `例：二聲（陽平）與三聲（上聲）混淆、或 j/q/x 送氣音` },
+          { id: `level`, label: `學習者程度`, type: `select`, options: LEVEL_OPTIONS },
+          { id: `words`, label: `目標練習詞語／對比詞組`, type: `textarea`, full: true, placeholder: `例：買／賣、水餃／睡覺、練習／聯繫、知道／遲到`, hint: `可貼上學生課堂上實際唸錯或聽混的詞語。` },
+          { id: `background`, label: `學習者背景與練習目標`, type: `text`, placeholder: `例：英語母語者，課堂前 10 分鐘口說暖身與雙人互評` }
+        ],
+        presets: [
+          {
+            label: `二聲／三聲辨音與雙音節連讀`,
+            values: {
+              targets: `二聲（35調）與三聲（214／半三聲21調）在詞首與詞尾的區別`,
+              level: `零起點／基礎入門（CEFR A1 / TBCL 第1級）`,
+              words: `買／賣（四聲對比）、水餃／睡覺、老師／老實、水果／所以、好喝／很好`,
+              background: `英語與法語背景初學者，常將半三聲誤唸成上升二聲，需強化低音域起音練習`
+            }
+          },
+          {
+            label: `平翹舌 (z/c/s vs. zh/ch/sh)`,
+            values: {
+              targets: `舌尖前音 z/c/s 與舌尖後音 zh/ch/sh 的辨別與送氣控制`,
+              level: `初級進階（CEFR A2 / TBCL 第2級）`,
+              words: `四／十、私人／詩人、早安／找錢、才來／拆開、散步／山路`,
+              background: `日語與韓語背景學習者，著重日常高頻對話中的自然連貫度`
+            }
+          }
+        ]
+      },
+      {
+        id: `character`,
+        title: `漢字錯誤診斷與複習卡`,
+        shortTitle: `漢字診斷與複習卡`,
+        category: `speech-hanzi`,
+        categoryLabel: `語音與漢字`,
+        icon: `pen-tool`,
+        desc: `分析學生常寫錯或混淆的漢字，設計結合部件理據、字義線索與間隔複習的個人化練習卡。`,
+        outputHint: `產出形音義辨析、部件線索、辨認練習與延後複習題提示詞`,
+        fields: [
+          { id: `errors`, label: `學生寫錯或混淆的漢字對`, type: `textarea`, full: true, placeholder: `例：把「時候」寫成「時侯」、把「請問」寫成「清問」、「已經／自己」混淆`, hint: `請記錄「正確字 vs. 學生常誤寫或混淆字」，診斷結果會更貼近需求。` },
+          { id: `errorType`, label: `主要錯誤類型`, type: `select`, options: [`形近字／部件混淆`, `同音或近音誤用`, `部件缺漏或增減筆畫`, `結構比例／鏡像反寫`, `綜合診斷`] },
+          { id: `level`, label: `學習者程度`, type: `select`, options: LEVEL_OPTIONS },
+          { id: `words`, label: `課文搭配詞語（選填）`, type: `text`, placeholder: `例：時候、等候、請問、清楚、已經、自己` }
+        ],
+        presets: [
+          {
+            label: `形近字「候／侯、請／清、己／已」`,
+            values: {
+              errors: `「時候」少寫一豎變成「時侯」；「請問」與「清楚」偏旁「言／水」混用；「自己」與「已經」出頭與否混淆`,
+              errorType: `形近字／部件混淆`,
+              level: `初級進階（CEFR A2 / TBCL 第2級）`,
+              words: `時候、等候、請問、清楚、自己、已經`
+            }
+          },
+          {
+            label: `同音誤用「在／再、作／做」`,
+            values: {
+              errors: `「再見、再次」寫成「在見、在次」；「做飯、做功課」與「工作、作業」混用`,
+              errorType: `同音或近音誤用`,
+              level: `初級進階（CEFR A2 / TBCL 第2級）`,
+              words: `在圖書館、再說一次、工作、作業、做菜`
+            }
+          }
+        ]
+      }
+    ];
+
+    const appState = {
+      currentId: `home`,
+      activeCategory: `all`,
+      drafts: {},
+      outputs: {},
+      history: []
+    };
+
+    let saveTimer = null;
+
+    function getToolById(id) {
+      return TOOLS.find(t => t.id === id) || null;
+    }
+
+    function splitWordList(text) {
+      if (!text) return [];
+      const raw = text.split(/[，,、；;\n\t]+/).map(item => item.trim()).filter(Boolean);
+      const seen = new Set();
+      const unique = [];
+      for (const word of raw) {
+        if (!seen.has(word)) {
+          seen.add(word);
+          unique.push(word);
+        }
+      }
+      return unique;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function setSaveStatus(label, status) {
+      const el = document.getElementById(`saveIndicator`);
+      if (!el) return;
+      el.dataset.status = status || `info`;
+      const iconName = status === `ok` ? `check-circle-2` : (status === `warn` ? `loader-2` : `info`);
+      el.innerHTML = `<i data-lucide="${iconName}" aria-hidden="true"></i><span>${escapeHtml(label)}</span>`;
+      refreshIcons();
+    }
+
+    function schedulePersist() {
+      setSaveStatus(`儲存中…`, `warn`);
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        try {
+          if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+            await window.notebookAppApi.setAppState({
+              currentId: appState.currentId,
+              activeCategory: appState.activeCategory,
+              drafts: appState.drafts,
+              outputs: appState.outputs,
+              history: appState.history.slice(0, 10)
+            });
+          }
+          setSaveStatus(`已自動儲存`, `ok`);
+        } catch (err) {
+          setSaveStatus(`本機暫存`, `info`);
+        }
+      }, 250);
+    }
+
+    function updateSideStatus() {
+      const el = document.getElementById(`sideDraftCount`);
+      if (!el) return;
+      const draftCount = Object.keys(appState.drafts).filter(id => {
+        const d = appState.drafts[id];
+        return d && Object.values(d).some(v => String(v || ``).trim().length > 0);
+      }).length;
+      const outputCount = Object.keys(appState.outputs).filter(id => Boolean(appState.outputs[id] && appState.outputs[id].text)).length;
+      if (draftCount === 0 && outputCount === 0) {
+        el.textContent = `尚未建立備課草稿`;
+      } else {
+        el.textContent = `已編輯 ${draftCount} 項工具，已生成 ${outputCount} 份結果`;
+      }
+    }
+
+    function renderNav() {
+      const nav = document.getElementById(`navList`);
+      if (!nav) return;
+
+      const groups = [
+        { label: `工作空間`, items: [{ id: `home`, title: `總覽與快速啟動`, icon: `layout-grid` }] },
+        { label: `簡報與視覺備課`, items: TOOLS.filter(t => t.category === `slides`).map(t => ({ id: t.id, title: t.shortTitle, icon: t.icon })) },
+        { label: `詞彙檢核與任務`, items: TOOLS.filter(t => t.category === `vocab-task`).map(t => ({ id: t.id, title: t.shortTitle, icon: t.icon })) },
+        { label: `發音與漢字診斷`, items: TOOLS.filter(t => t.category === `speech-hanzi`).map(t => ({ id: t.id, title: t.shortTitle, icon: t.icon })) }
+      ];
+
+      nav.innerHTML = groups.map(group => {
+        const btns = group.items.map(item => {
+          const isActive = appState.currentId === item.id;
+          const hasOutput = item.id !== `home` && Boolean(appState.outputs[item.id] && appState.outputs[item.id].text);
+          return `<button type="button" class="nav-btn${isActive ? ` active` : ``}" onclick="showPage('${item.id}')">
+            <i data-lucide="${item.icon}" aria-hidden="true"></i>
+            <span class="nav-btn-text">${escapeHtml(item.title)}</span>
+            ${hasOutput ? `<span class="nav-dot" title="已有生成結果"></span>` : ``}
+          </button>`;
+        }).join(``);
+        return `<div class="nav-group-label">${escapeHtml(group.label)}</div>${btns}`;
+      }).join(``);
+
+      updateSideStatus();
+      refreshIcons();
+    }
+
+    function updateBreadcrumb(title) {
+      const crumb = document.getElementById(`breadcrumb`);
+      if (!crumb) return;
+      crumb.innerHTML = `<span>工作空間</span><span class="crumb-sep" aria-hidden="true">/</span><span class="crumb-current">${escapeHtml(title)}</span>`;
+    }
+
+    function renderHome() {
+      const content = document.getElementById(`content`);
+      if (!content) return;
+
+      const draftToolsCount = Object.keys(appState.drafts).filter(id => {
+        const d = appState.drafts[id];
+        return d && Object.values(d).some(v => String(v || ``).trim().length > 0);
+      }).length;
+      const generatedCount = Object.keys(appState.outputs).filter(id => Boolean(appState.outputs[id] && appState.outputs[id].text)).length;
+
+      const visibleTools = appState.activeCategory === `all`
+        ? TOOLS
+        : TOOLS.filter(t => t.category === appState.activeCategory);
+
+      const filterBtns = CATEGORIES.map(cat => {
+        const active = appState.activeCategory === cat.id;
+        return `<button type="button" class="filter-pill${active ? ` active` : ``}" onclick="setCategoryFilter('${cat.id}')">${escapeHtml(cat.label)}</button>`;
+      }).join(``);
+
+      const cardsHtml = visibleTools.map(tool => {
+        const hasOutput = Boolean(appState.outputs[tool.id] && appState.outputs[tool.id].text);
+        const hasDraft = Boolean(appState.drafts[tool.id] && Object.values(appState.drafts[tool.id]).some(v => String(v || ``).trim().length > 0));
+        const statusChip = hasOutput
+          ? `<span class="chip"><i data-lucide="check" aria-hidden="true"></i>已生成</span>`
+          : (hasDraft ? `<span class="chip" data-status="warn">草稿中</span>` : ``);
+
+        return `<button type="button" class="tool-card" onclick="showPage('${tool.id}')">
+          <div class="tool-card-top">
+            <div class="tool-icon"><i data-lucide="${tool.icon}" aria-hidden="true"></i></div>
+            <div class="tool-card-badges">
+              <span class="chip" data-status="info">${escapeHtml(tool.categoryLabel)}</span>
+              ${statusChip}
+            </div>
+          </div>
+          <h3>${escapeHtml(tool.title)}</h3>
+          <p>${escapeHtml(tool.desc)}</p>
+          <div class="tool-card-foot">
+            <span>開啟工具</span>
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </div>
+        </button>`;
+      }).join(``);
+
+      const historyHtml = appState.history.length > 0
+        ? `<section class="panel">
+            <div class="panel-header">
+              <h2>最近生成紀錄</h2>
+              <button type="button" class="btn btn-ghost" id="clearHistoryBtn" onclick="clearHistory(this)">清除紀錄</button>
+            </div>
+            <div class="history-list">
+              ${appState.history.map(item => {
+                const t = getToolById(item.toolId);
+                const toolTitle = t ? t.title : item.toolId;
+                return `<div class="history-item">
+                  <div class="history-info">
+                    <div class="history-title">${escapeHtml(toolTitle)} · ${escapeHtml(item.timeLabel)}</div>
+                    <div class="history-snippet">${escapeHtml(item.preview)}</div>
+                  </div>
+                  <button type="button" class="btn btn-secondary" onclick="showPage('${item.toolId}')">檢視結果</button>
+                </div>`;
+              }).join(``)}
+            </div>
+          </section>`
+        : `<section class="status-card" data-status="info">
+            <strong>如何開始使用</strong>
+            <p class="field-hint">點選任一備課工具後，可直接輸入課堂資料，或使用欄位上方的「教學示範範例」一鍵填入常見程度與課型範例。所有輸入與產出都會自動保存在此工作空間。</p>
+          </section>`;
+
+      content.innerHTML = `
+        <section class="overview-header">
+          <div>
+            <h1 class="title">華語教師備課工作空間</h1>
+            <p class="lede">整合生詞語法簡報、無字視覺提示、本機詞表比對、Information Gap 任務單與語音漢字診斷，協助教師快速產出結構化提示詞與課堂草稿。</p>
+          </div>
+          <div class="kpi-strip" aria-label="工作區摘要">
+            <div class="kpi-tile">
+              <span class="kpi-label">可用工具</span>
+              <span class="kpi-value">7</span>
+              <span class="kpi-note">涵蓋聽說讀寫</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">編輯中草稿</span>
+              <span class="kpi-value">${draftToolsCount}</span>
+              <span class="kpi-note">自動同步保存</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">已產出結果</span>
+              <span class="kpi-value">${generatedCount}</span>
+              <span class="kpi-note">可複製或匯出</span>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="section-bar">
+            <h2 class="section-title">選擇備課工具</h2>
+            <div class="filter-pills" role="group" aria-label="依類別篩選工具">
+              ${filterBtns}
+            </div>
+          </div>
+        </section>
+
+        <section class="card-grid-wrap">
+          <div class="tool-grid">${cardsHtml}</div>
+        </section>
+
+        ${historyHtml}
+
+        <footer class="footer-note">
+          <span>提示詞可貼至慣用的生成式 AI 工具進一步延伸，最終教材與分級仍應由教師審核把關。</span>
+          <span>支援純文字複製與 .txt 下載匯出</span>
+        </footer>
+      `;
+
+      refreshIcons();
+    }
+
+    function setCategoryFilter(catId) {
+      appState.activeCategory = catId;
+      schedulePersist();
+      renderHome();
+    }
+
+    function getDraftValues(tool) {
+      const saved = appState.drafts[tool.id] || {};
+      const values = {};
+      for (const f of tool.fields) {
+        if (saved[f.id] !== undefined) {
+          values[f.id] = saved[f.id];
+        } else if (f.type === `select` && f.options && f.options.length > 0) {
+          values[f.id] = f.options[1] || f.options[0];
+        } else {
+          values[f.id] = ``;
+        }
+      }
+      return values;
+    }
+
+    function renderTool(tool) {
+      const content = document.getElementById(`content`);
+      if (!content) return;
+
+      const values = getDraftValues(tool);
+      const savedOutput = appState.outputs[tool.id] || null;
+
+      const presetButtons = (tool.presets || []).map((preset, idx) =>
+        `<button type="button" class="preset-btn" onclick="applyPreset('${tool.id}', ${idx})">
+          <i data-lucide="sparkles" aria-hidden="true"></i>
+          <span>${escapeHtml(preset.label)}</span>
+        </button>`
+      ).join(``);
+
+      const fieldsHtml = tool.fields.map(field => {
+        const inputId = `field_${field.id}`;
+        const val = values[field.id] || ``;
+        let control = ``;
+        if (field.type === `textarea`) {
+          control = `<textarea id="${inputId}" placeholder="${escapeHtml(field.placeholder || ``)}" oninput="handleFieldInput('${tool.id}', '${field.id}', this.value)">${escapeHtml(val)}</textarea>`;
+        } else if (field.type === `select`) {
+          const opts = (field.options || []).map(opt =>
+            `<option value="${escapeHtml(opt)}"${val === opt ? ` selected` : ``}>${escapeHtml(opt)}</option>`
+          ).join(``);
+          control = `<select id="${inputId}" onchange="handleFieldInput('${tool.id}', '${field.id}', this.value)">${opts}</select>`;
+        } else {
+          control = `<input type="text" id="${inputId}" value="${escapeHtml(val)}" placeholder="${escapeHtml(field.placeholder || ``)}" oninput="handleFieldInput('${tool.id}', '${field.id}', this.value)">`;
+        }
+        const hintHtml = field.hint ? `<p class="field-hint">${escapeHtml(field.hint)}</p>` : ``;
+        return `<div class="field${field.full ? ` full` : ``}">
+          <label for="${inputId}">${escapeHtml(field.label)}</label>
+          ${control}
+          ${hintHtml}
+        </div>`;
+      }).join(``);
+
+      const noticeHtml = tool.id === `compare`
+        ? `<div class="callout" data-status="info">
+            <i data-lucide="info" aria-hidden="true"></i>
+            <div>本比對功能於本機瀏覽器執行純文字完全比對，不會自動查詢或判定官方分級。建議教師另行對照國家教育研究院「臺灣華語文能力基準（COCT／TBCL）」正式資源，並依教學現場需求調整。</div>
+          </div>`
+        : ``;
+
+      const btnLabel = tool.id === `compare` ? `開始比對詞語` : `生成提示詞與草稿`;
+
+      content.innerHTML = `
+        <section class="tool-head-card">
+          <div class="tool-head-row">
+            <div class="tool-head-title-wrap">
+              <div class="tool-head-icon"><i data-lucide="${tool.icon}" aria-hidden="true"></i></div>
+              <div>
+                <h1 class="title">${escapeHtml(tool.title)}</h1>
+                <p class="lede">${escapeHtml(tool.desc)}</p>
+              </div>
+            </div>
+            <button type="button" class="btn btn-ghost" onclick="showPage('home')">
+              <i data-lucide="arrow-left" aria-hidden="true"></i>
+              <span>返回總覽</span>
+            </button>
+          </div>
+          <div class="preset-row">
+            <span class="preset-label">教學示範範例：</span>
+            ${presetButtons}
+          </div>
+        </section>
+
+        <div class="tool-body-wrap">
+          <div class="tool-split">
+            <section class="panel" aria-label="備課參數輸入">
+              <div class="panel-header">
+                <h2>輸入課堂資料</h2>
+                <span class="chip" data-status="info">${escapeHtml(tool.categoryLabel)}</span>
+              </div>
+              <div class="form-grid">${fieldsHtml}</div>
+              <div id="formFeedback"></div>
+              <div class="actions">
+                <button type="button" class="btn btn-primary" onclick="generateToolOutput('${tool.id}')">
+                  <i data-lucide="wand-2" aria-hidden="true"></i>
+                  <span>${btnLabel}</span>
+                </button>
+                <button type="button" class="btn btn-ghost" id="clearToolBtn" onclick="clearToolFields('${tool.id}', this)">
+                  <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+                  <span>清除欄位</span>
+                </button>
+              </div>
+              ${noticeHtml}
+            </section>
+
+            <section class="panel" aria-label="生成結果與匯出">
+              <div class="panel-header">
+                <h2>產出結果</h2>
+                <div class="actions">
+                  <button type="button" class="btn btn-secondary" id="copyBtn" onclick="copyCurrentOutput('${tool.id}')"${savedOutput && savedOutput.text ? `` : ` disabled`}>
+                    <i data-lucide="copy" aria-hidden="true"></i>
+                    <span>複製內容</span>
+                  </button>
+                  <button type="button" class="btn btn-ghost" id="downloadBtn" onclick="downloadCurrentOutput('${tool.id}')"${savedOutput && savedOutput.text ? `` : ` disabled`}>
+                    <i data-lucide="download" aria-hidden="true"></i>
+                    <span>下載 .txt</span>
+                  </button>
+                </div>
+              </div>
+              <div id="resultBody"></div>
+            </section>
+          </div>
+        </div>
+
+        <footer class="footer-note">
+          <span>${escapeHtml(tool.outputHint)}</span>
+          <span>建議由教師檢視語言自然度、難度適切性與文化適切性</span>
+        </footer>
+      `;
+
+      renderOutputArea(tool, savedOutput);
+      refreshIcons();
+    }
+
+    function renderOutputArea(tool, outputObj) {
+      const container = document.getElementById(`resultBody`);
+      const copyBtn = document.getElementById(`copyBtn`);
+      const downloadBtn = document.getElementById(`downloadBtn`);
+      if (!container) return;
+
+      if (!outputObj || !outputObj.text) {
+        if (copyBtn) copyBtn.disabled = true;
+        if (downloadBtn) downloadBtn.disabled = true;
+        container.innerHTML = `<div class="empty-output">
+          <i data-lucide="file-text" aria-hidden="true"></i>
+          <strong>尚未產出結果</strong>
+          <span>請在左側填寫課堂資料，或點選上方「教學示範範例」，再按下生成按鈕。</span>
+        </div>`;
+        refreshIcons();
+        return;
+      }
+
+      if (copyBtn) copyBtn.disabled = false;
+      if (downloadBtn) downloadBtn.disabled = false;
+
+      let visualExtra = ``;
+
+      if (tool.id === `compare` && outputObj.meta) {
+        const m = outputObj.meta;
+        const matchedTags = m.matched.length
+          ? m.matched.map(w => `<span class="word-tag matched">✓ ${escapeHtml(w)}</span>`).join(``)
+          : `<span class="field-hint">（無符合詞語）</span>`;
+        const unmatchedTags = m.check.length
+          ? m.check.map(w => `<span class="word-tag unmatched">• ${escapeHtml(w)}</span>`).join(``)
+          : `<span class="field-hint">（全部皆在參考詞表中）</span>`;
+
+        visualExtra = `
+          <div class="compare-metrics">
+            <div class="compare-metric">
+              <div class="compare-metric-num">${m.total}</div>
+              <div class="compare-metric-label">教材不重複詞數</div>
+            </div>
+            <div class="compare-metric" data-status="ok">
+              <div class="compare-metric-num">${m.matched.length}</div>
+              <div class="compare-metric-label">詞表符合（${m.rate}%）</div>
+            </div>
+            <div class="compare-metric" data-status="warn">
+              <div class="compare-metric-num">${m.check.length}</div>
+              <div class="compare-metric-label">待教師確認詞數</div>
+            </div>
+          </div>
+          <div>
+            <p class="field-hint"><strong>清單中找到（${m.matched.length}）</strong></p>
+            <div class="token-cloud">${matchedTags}</div>
+          </div>
+          <div>
+            <p class="field-hint"><strong>參考詞表中未找到、建議人工確認（${m.check.length}）</strong></p>
+            <div class="token-cloud">${unmatchedTags}</div>
+          </div>
+        `;
+      } else if (tool.id === `gap` && outputObj.meta) {
+        const g = outputObj.meta;
+        visualExtra = `
+          <div class="gap-preview">
+            <div class="gap-card">
+              <h4>學生 A 資訊卡（僅 A 可見）</h4>
+              <div>主題：${escapeHtml(g.topic)}</div>
+              <div>已知線索：負責掌握一半條件，須運用目標語法向 B 提問補齊空缺。</div>
+            </div>
+            <div class="gap-card card-b">
+              <h4>學生 B 資訊卡（僅 B 可見）</h4>
+              <div>目標：${escapeHtml(g.taskShort)}</div>
+              <div>已知線索：掌握互補資訊，須口頭回應並記錄共同產出。</div>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="callout" data-status="ok">
+          <i data-lucide="check-circle-2" aria-hidden="true"></i>
+          <div>已產出共 ${outputObj.text.length} 字的完整內容，可直接複製或匯出為 .txt 純文字檔。</div>
+        </div>
+        ${visualExtra}
+        <div class="output-box" id="outputText">${escapeHtml(outputObj.text)}</div>
+      `;
+      refreshIcons();
+    }
+
+    function handleFieldInput(toolId, fieldId, value) {
+      if (!appState.drafts[toolId]) appState.drafts[toolId] = {};
+      appState.drafts[toolId][fieldId] = value;
+      const fb = document.getElementById(`formFeedback`);
+      if (fb) fb.innerHTML = ``;
+      updateSideStatus();
+      schedulePersist();
+    }
+
+    function applyPreset(toolId, presetIndex) {
+      const tool = getToolById(toolId);
+      if (!tool || !tool.presets || !tool.presets[presetIndex]) return;
+      const preset = tool.presets[presetIndex];
+      appState.drafts[toolId] = Object.assign({}, preset.values);
+
+      for (const f of tool.fields) {
+        const el = document.getElementById(`field_${f.id}`);
+        if (el) el.value = preset.values[f.id] || ``;
+      }
+
+      const fb = document.getElementById(`formFeedback`);
+      if (fb) {
+        fb.innerHTML = `<div class="callout" data-status="info">
+          <i data-lucide="sparkles" aria-hidden="true"></i>
+          <div>已載入範例「${escapeHtml(preset.label)}」，可直接生成或依班級狀況修改欄位內容。</div>
+        </div>`;
+      }
+
+      updateSideStatus();
+      schedulePersist();
+      generateToolOutput(toolId);
+    }
+
+    function clearToolFields(toolId, btn) {
+      const tool = getToolById(toolId);
+      if (!tool) return;
+      const currentDraft = appState.drafts[toolId] || {};
+      const hasAnyText = Object.values(currentDraft).some(v => String(v || ``).trim().length > 0);
+
+      if (hasAnyText && btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.innerHTML = `<i data-lucide="alert-circle" aria-hidden="true"></i><span>再按一次確認清除</span>`;
+        refreshIcons();
+        setTimeout(() => {
+          if (btn && btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i><span>清除欄位</span>`;
+            refreshIcons();
+          }
+        }, 3000);
+        return;
+      }
+
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i><span>清除欄位</span>`;
+      }
+
+      appState.drafts[toolId] = {};
+      delete appState.outputs[toolId];
+
+      for (const f of tool.fields) {
+        const el = document.getElementById(`field_${f.id}`);
+        if (!el) continue;
+        if (f.type === `select` && f.options && f.options.length > 0) {
+          el.value = f.options[1] || f.options[0];
+          appState.drafts[toolId][f.id] = el.value;
+        } else {
+          el.value = ``;
+        }
+      }
+
+      const fb = document.getElementById(`formFeedback`);
+      if (fb) fb.innerHTML = ``;
+
+      renderNav();
+      renderOutputArea(tool, null);
+      schedulePersist();
+    }
+
+    function buildOutputForTool(tool, v) {
+      if (tool.id === `compare`) {
+        const material = splitWordList(v.material || ``);
+        const referenceList = splitWordList(v.reference || ``);
+        if (material.length === 0 || referenceList.length === 0) {
+          return { error: `請同時填入「教材／課文生詞清單」與「參考詞表」，才能進行詞彙比對。` };
+        }
+        const referenceSet = new Set(referenceList);
+        const matched = material.filter(x => referenceSet.has(x));
+        const check = material.filter(x => !referenceSet.has(x));
+        const rate = material.length ? Math.round((matched.length / material.length) * 100) : 0;
+
+        const text = [
+          `教材詞語比對結果`,
+          `────────────────────────`,
+          `教材不重複詞數：${material.length} 詞`,
+          `參考詞表總詞數：${referenceList.length} 詞`,
+          `清單符合率：${rate}%（${matched.length} / ${material.length}）`,
+          ``,
+          `清單中找到（${matched.length}）`,
+          matched.length ? matched.map(x => `✓ ${x}`).join(`\n`) : `（無）`,
+          ``,
+          `參考詞表中未找到、建議人工確認（${check.length}）`,
+          check.length ? check.map(x => `• ${x}`).join(`\n`) : `（無）`,
+          ``,
+          `注意：此結果為純文字完全相同的清單比對，不代表詞語的官方級別或教材難度判定。請另行對照國家教育研究院（TBCL／COCT）正式分級資源及教師專業判斷。`
+        ].join(`\n`);
+
+        return {
+          text,
+          meta: { total: material.length, matched, check, rate }
+        };
+      }
+
+      if (tool.id === `gap`) {
+        if (!(v.topic || ``).trim() && !(v.task || ``).trim() && !(v.phrases || ``).trim()) {
+          return { error: `請至少填寫「活動主題」、「共同任務目標」或「目標詞語／句型」，再生成工作單。` };
+        }
+        const phrases = splitWordList(v.phrases || ``);
+        const topic = v.topic || `（請填寫主題）`;
+        const level = v.level || `（請選擇程度）`;
+        const task = v.task || `（請填寫共同任務目標）`;
+        const students = v.students || `兩人一組`;
+
+        const text = [
+          `【Information Gap 工作單草稿】`,
+          `主題：${topic}`,
+          `程度：${level}`,
+          `分組與時間：${students}`,
+          `任務目標：${task}`,
+          ``,
+          `─── 學生 A 資訊卡（只看 A 卡，不可直接給同伴看）───`,
+          `你掌握的資訊：`,
+          `1. ______________________________`,
+          `2. ______________________________`,
+          `3. ______________________________`,
+          `請使用目標語言詢問學生 B，補齊缺少的資訊並完成共同任務。`,
+          ``,
+          `─── 學生 B 資訊卡（只看 B 卡，不可直接給同伴看）───`,
+          `你掌握的資訊：`,
+          `1. ______________________________`,
+          `2. ______________________________`,
+          `3. ______________________________`,
+          `請使用目標語言詢問學生 A，補齊缺少的資訊並完成共同任務。`,
+          ``,
+          `共同產出：________________________________________`,
+          `目標詞語／句型：${phrases.join(`、`) || `（請填寫）`}`,
+          ``,
+          `【可貼給 AI 的延伸提示詞】`,
+          `請為「${level}」的華語學習者設計一份「${topic}」Information Gap 雙人活動。`,
+          `任務目標：${task}`,
+          `分組方式與時間：${students}`,
+          `目標詞語或句型：${phrases.join(`、`) || `（請依課程自訂）`}`,
+          ``,
+          `請提供：`,
+          `1. 互不重複但能互相補足的「學生 A 卡」與「學生 B 卡」具體內容表格`,
+          `2. 簡明清楚的學生任務指令（符合該程度詞彙量）`,
+          `3. 雙方必須核對完成的共同產出紀錄欄`,
+          `4. 教師參考答案鍵`,
+          `5. 活動後的口說檢核表（確保學生必須互相詢問，無法單人閱讀完成）`
+        ].join(`\n`);
+
+        return {
+          text,
+          meta: {
+            topic,
+            taskShort: task.length > 42 ? `${task.slice(0, 42)}…` : task
+          }
+        };
+      }
+
+      const hasInput = tool.fields.some(f => f.type !== `select` && (v[f.id] || ``).trim().length > 0);
+      if (!hasInput) {
+        return { error: `請先填寫至少一個主要教學欄位（或點擊上方「教學示範範例」），再生成提示詞。` };
+      }
+
+      const labeledEntries = tool.fields
+        .map(f => `${f.label}：${(v[f.id] || ``).trim() || `（未填寫）`}`)
+        .join(`\n`);
+
+      const instructions = {
+        vocab: `請設計一份華語生詞教學簡報大綱與內容。每個目標生詞請提供：\n1. 適合學習者程度的簡明釋義（繁體中文，必要時附簡短英文輔助說明）\n2. 常用搭配詞（Collocations）\n3. 2 個自然且貼近生活情境的例句（嚴格避免使用明顯超出學習者程度的生詞）\n4. 課堂情境提問或視覺示意圖建議\n5. 至少 1 題即時理解檢核題與參考答案`,
+        grammar: `請設計一份華語語法點教學簡報大綱與內容。請依序提供：\n1. 語法功能、核心結構公式與語用限制\n2. 一段自然簡短的情境導入對話\n3. 正確典型例句（含語境標註）\n4. 學習者常見錯誤與修正說明\n5. 與相近或對比語法的差異比較表（標示須由教師確認的語用差異）\n6. 由易到難的三階段課堂練習（機械操練→意義練習→交際產出）與參考答案`,
+        visual: `請為每個目標生詞撰寫可供圖像或短影片生成工具使用的專業提示詞（建議同時提供中文說明與可直接複製的英文圖像生成指令）。\n設計原則：\n1. 畫面構圖須清楚呈現詞義、動作或物品關係，適合華語學習者直覺理解\n2. 嚴格避免在畫面內生成文字、字幕、對話框或模糊錯亂的看板文字\n3. 針對每個提示詞附上「教師文化適切性與視覺歧義檢核提醒」`,
+        tone: `請設計一組華語聆聽、辨音與口說練習，聚焦學習者提供的易混淆音節或聲調。\n請包含：\n1. 教師示範領讀詞表（標註調值與發音要領）\n2. 最小對比辨音聽力題（附答案與辨別線索）\n3. 節奏與連讀短句跟讀練習\n4. 融入目標詞音的情境小對話\n5. 具體、鼓勵練習的口說自我檢核與同伴回饋表（請提供具體發音部位或調型建議，勿只以單一分數評斷學生發音）`,
+        character: `請依據教師提供的學生漢字錯誤，設計一份個人化診斷與複習卡片材料。\n請包含：\n1. 錯誤診斷與易混淆字對照表\n2. 部件理據、偏旁表意／表音線索與記憶口訣（讓學生理解字形與字義關聯，避免只要求重複抄寫）\n3. 高頻詞語搭配與語境填空\n4. 形近字／同音字快速辨認題\n5. 書寫結構提醒或輸入法選字練習\n6. 隔週延後複習題與完整答案鍵`
+      };
+
+      const role = tool.id === `visual`
+        ? `你是一位熟悉第二語言華語視覺教材設計的教學設計助理。`
+        : `你是一位熟悉第二語言華語教學與教材編寫的教學設計助理。`;
+
+      const text = [
+        role,
+        ``,
+        `【教師提供的課堂資料】`,
+        labeledEntries,
+        ``,
+        `【工作要求】`,
+        instructions[tool.id],
+        ``,
+        `【輸出格式與最後檢核】`,
+        `請全程使用臺灣慣用的繁體中文輸出，善用清楚的標題與結構化表格。`,
+        `文末請附上「教師檢核清單」，提醒教師確認：`,
+        `- 詞彙與例句的程度適切性`,
+        `- 對話與語境的自然度`,
+        `- 練習題與答案鍵的正確性`,
+        `- 文化與跨族群呈現的適切性`
+      ].join(`\n`);
+
+      return { text, meta: null };
+    }
+
+    function generateToolOutput(toolId) {
+      const tool = getToolById(toolId);
+      if (!tool) return;
+
+      const values = {};
+      for (const f of tool.fields) {
+        const el = document.getElementById(`field_${f.id}`);
+        values[f.id] = el ? el.value : ``;
+      }
+      appState.drafts[toolId] = values;
+
+      const result = buildOutputForTool(tool, values);
+      const fb = document.getElementById(`formFeedback`);
+
+      if (result.error) {
+        if (fb) {
+          fb.innerHTML = `<div class="callout" data-status="alert">
+            <i data-lucide="alert-circle" aria-hidden="true"></i>
+            <div>${escapeHtml(result.error)}</div>
+          </div>`;
+          refreshIcons();
+        }
+        return;
+      }
+
+      if (fb) fb.innerHTML = ``;
+
+      const now = new Date();
+      const timeLabel = `${String(now.getHours()).padStart(2, `0`)}:${String(now.getMinutes()).padStart(2, `0`)}`;
+      const outputObj = {
+        text: result.text,
+        meta: result.meta || null,
+        updatedAt: now.toISOString()
+      };
+      appState.outputs[toolId] = outputObj;
+
+      const firstLine = result.text.split(`\n`).find(line => line.trim().length > 0) || tool.title;
+      appState.history = [
+        { toolId, timeLabel, preview: firstLine.slice(0, 80) },
+        ...appState.history.filter(item => item.toolId !== toolId)
+      ].slice(0, 10);
+
+      renderNav();
+      renderOutputArea(tool, outputObj);
+      schedulePersist();
+
+      const resultPanel = document.getElementById(`resultBody`);
+      if (resultPanel) {
+        resultPanel.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+      }
+    }
+
+    async function copyCurrentOutput(toolId) {
+      const outputObj = appState.outputs[toolId];
+      const btn = document.getElementById(`copyBtn`);
+      const fb = document.getElementById(`formFeedback`);
+      if (!outputObj || !outputObj.text) return;
+
+      try {
+        await navigator.clipboard.writeText(outputObj.text);
+        if (btn) {
+          btn.innerHTML = `<i data-lucide="check" aria-hidden="true"></i><span>已複製</span>`;
+          refreshIcons();
+          setTimeout(() => {
+            if (btn) {
+              btn.innerHTML = `<i data-lucide="copy" aria-hidden="true"></i><span>複製內容</span>`;
+              refreshIcons();
+            }
+          }, 1600);
+        }
+      } catch (err) {
+        if (fb) {
+          fb.innerHTML = `<div class="callout" data-status="warn">
+            <i data-lucide="alert-triangle" aria-hidden="true"></i>
+            <div>瀏覽器權限限制無法自動寫入剪貼簿，請直接選取右側結果框文字複製，或使用「下載 .txt」匯出檔案。</div>
+          </div>`;
+          refreshIcons();
+        }
+      }
+    }
+
+    function downloadCurrentOutput(toolId) {
+      const tool = getToolById(toolId);
+      const outputObj = appState.outputs[toolId];
+      if (!tool || !outputObj || !outputObj.text) return;
+
+      const filename = `${tool.shortTitle}-備課結果.txt`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: outputObj.text,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename
+        });
+        return;
+      }
+
+      const blob = new Blob([outputObj.text], { type: `text/plain;charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function clearHistory(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `再按一次確認清除`;
+        setTimeout(() => {
+          if (btn && btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `清除紀錄`;
+          }
+        }, 3000);
+        return;
+      }
+      appState.history = [];
+      schedulePersist();
+      renderHome();
+    }
+
+    function showPage(id) {
+      appState.currentId = id === `home` || getToolById(id) ? id : `home`;
+      renderNav();
+      if (appState.currentId === `home`) {
+        updateBreadcrumb(`總覽`);
+        renderHome();
+      } else {
+        const tool = getToolById(appState.currentId);
+        updateBreadcrumb(tool.title);
+        renderTool(tool);
+      }
+      schedulePersist();
+      window.scrollTo({ top: 0, behavior: `smooth` });
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.currentId) appState.currentId = saved.currentId;
+            if (saved.activeCategory) appState.activeCategory = saved.activeCategory;
+            if (saved.drafts && typeof saved.drafts === `object`) appState.drafts = saved.drafts;
+            if (saved.outputs && typeof saved.outputs === `object`) appState.outputs = saved.outputs;
+            if (Array.isArray(saved.history)) appState.history = saved.history;
+          }
+        }
+      } catch (err) {
+        // Fallback to clean initial state
+      }
+
+      if (appState.currentId !== `home` && !getToolById(appState.currentId)) {
+        appState.currentId = `home`;
+      }
+
+      renderNav();
+      if (appState.currentId === `home`) {
+        updateBreadcrumb(`總覽`);
+        renderHome();
+      } else {
+        const tool = getToolById(appState.currentId);
+        updateBreadcrumb(tool.title);
+        renderTool(tool);
+      }
+      setSaveStatus(`已就緒`, `ok`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
